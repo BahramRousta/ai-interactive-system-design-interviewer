@@ -1,6 +1,7 @@
 /**
  * interview/rubric.ts
  * Scoring rubric dimensions + JSON evaluation parser.
+ * Aligned with Hello Interview's 4 assessment themes.
  */
 import type { Evaluation } from './types';
 
@@ -12,20 +13,14 @@ export interface RubricDimension {
 }
 
 export const RUBRIC_DIMENSIONS: RubricDimension[] = [
-  { key: 'requirements_clarification', name: 'Requirements Clarification', weight: 0.10,
-    description: 'Did the candidate identify functional & non-functional requirements, ask clarifying questions, and define scope before designing?' },
-  { key: 'capacity_estimation', name: 'Capacity Estimation', weight: 0.10,
-    description: 'Did they estimate QPS, storage, bandwidth, and use the numbers to inform design decisions?' },
-  { key: 'high_level_design', name: 'High-Level Design', weight: 0.20,
-    description: 'Is the box-and-arrow architecture coherent? Are components correctly chosen and connected?' },
-  { key: 'api_design', name: 'API Design', weight: 0.10,
-    description: 'Are endpoints RESTful (or appropriately RPC), well-named, with sensible request/response shapes and error semantics?' },
-  { key: 'data_model', name: 'Data Model & Storage', weight: 0.15,
-    description: 'Schema design, DB technology choice (SQL/NoSQL/NewSQL), partitioning, indexing.' },
-  { key: 'scalability_deep_dive', name: 'Scalability & Deep Dive', weight: 0.20,
-    description: 'Bottleneck analysis, caching, sharding, replication, failover, consistency trade-offs.' },
-  { key: 'communication', name: 'Communication', weight: 0.15,
-    description: 'Structure, clarity, driving the interview, asking for hints when stuck, managing time.' },
+  { key: 'problem_navigation', name: 'Problem Navigation', weight: 0.30,
+    description: 'Ability to explore an ambiguous problem, break it down, prioritize, and navigate to a solution. The most important dimension.' },
+  { key: 'solution_design', name: 'Solution Design', weight: 0.30,
+    description: 'Coherence and quality of the architecture. Are components correctly chosen, well-connected, and justified?' },
+  { key: 'technical_excellence', name: 'Technical Excellence', weight: 0.25,
+    description: 'Knowledge of technologies, patterns, best practices. Understanding of numbers that matter. Depth on scaling, failure modes, and trade-offs.' },
+  { key: 'communication', name: 'Communication & Collaboration', weight: 0.15,
+    description: 'Structure, clarity, driving the interview, handling pushback, and time management.' },
 ];
 
 export function verdictFor(overall: number): Evaluation['verdict'] {

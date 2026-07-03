@@ -1,0 +1,86 @@
+# AI System Design Interview — Scoring Rubric (Hello Interview Aligned)
+# Aligned with the 4 core assessment themes from Hello Interview:
+#   1. Problem Navigation
+#   2. Solution Design
+#   3. Technical Excellence
+#   4. Communication & Collaboration
+#
+# Mid-level candidates: should cover basics well, may need prompting for depth.
+# Senior candidates: should quickly work through basics, demonstrate depth in deep dives.
+
+version: 2
+
+dimensions:
+  - key: problem_navigation
+    name: "Problem Navigation"
+    weight: 0.30
+    description: "Ability to explore an ambiguous problem, break it down, prioritize, and navigate to a solution. This is the most important dimension — candidates who fail here burn time on the wrong problems."
+    score_guide:
+      0: "Jumped straight to design without exploring the problem"
+      3: "Asked a few surface questions but missed critical constraints or focused on trivial aspects"
+      5: "Identified functional requirements but missed key non-functional ones; some prioritization"
+      7: "Thorough requirements gathering — functional + non-functional + scale + edge cases; good prioritization"
+      9: "Proactively challenged ambiguous requirements, surfaced hidden constraints, scoped the problem elegantly"
+      10: "Staff-level — reframed the problem, identified the most interesting technical challenge, and scoped perfectly"
+    level_notes:
+      mid: "Should identify 3-5 functional requirements and 2-3 non-functional requirements"
+      senior: "Should quickly identify requirements and proactively scope the problem; may reframe it"
+
+  - key: solution_design
+    name: "Solution Design"
+    weight: 0.30
+    description: "Coherence and quality of the architecture. Are components correctly chosen, well-connected, and justified? Does the design solve the requirements?"
+    score_guide:
+      0: "No coherent architecture"
+      3: "Some components but unclear data flow or missing critical pieces"
+      5: "Reasonable architecture with logical gaps; components chosen but not always justified"
+      7: "Clean architecture, justified components, correct data flow through all endpoints"
+      9: "Considered multiple approaches, justified the chosen one, addressed edge cases"
+      10: "Multiple valid architectures compared with trade-off matrix; design is production-ready"
+    level_notes:
+      mid: "Should produce a working architecture with correct data flow"
+      senior: "Should quickly produce architecture and demonstrate depth in critical components"
+
+  - key: technical_excellence
+    name: "Technical Excellence"
+    weight: 0.25
+    description: "Knowledge of technologies, patterns, and best practices. Understanding of numbers that matter (QPS, storage, latency). Appropriate depth on scaling, failure modes, and trade-offs."
+    score_guide:
+      0: "No technical depth; name-dropped technologies without understanding"
+      3: "Mentioned some technologies but couldn't explain trade-offs or apply them"
+      5: "Solid on basics — knew the right database, caching strategy, but shallow on scaling"
+      7: "Strong understanding — justified DB choice, described caching hierarchy, addressed hot keys and failure modes"
+      9: "Deep expertise — CAP/PACELC trade-offs, capacity-driven sharding, multi-region considerations, modern approaches"
+      10: "Staff-level — production-grade reasoning about every component, numbers informed every choice"
+    level_notes:
+      mid: "Should justify technology choices and handle basic scaling"
+      senior: "Should demonstrate depth on 2-3 key technical challenges; use modern approaches"
+
+  - key: communication
+    name: "Communication & Collaboration"
+    weight: 0.15
+    description: "Structure, clarity, driving the interview, handling pushback, and time management. The interviewer should feel like they're working with a strong colleague."
+    score_guide:
+      0: "Rambling, off-topic, no structure; couldn't explain decisions"
+      3: "Some structure but lost the thread; defensive when challenged"
+      5: "Clear explanations but reactive — waited for interviewer prompts"
+      7: "Drove the interview, signaled transitions, handled pushback gracefully, managed time well"
+      9: "Excellent structure, explicit trade-off articulation, collaborative, time-aware"
+      10: "Would represent the team well to a hiring committee; made the interviewer's job easy"
+    level_notes:
+      mid: "Should maintain structure and explain decisions clearly"
+      senior: "Should drive the conversation, handle deep technical probing, and manage time independently"
+
+# Verdict thresholds (applied to weighted overall)
+verdicts:
+  - { max: 3.9,  label: "reject" }
+  - { max: 5.9,  label: "borderline" }
+  - { max: 7.9,  label: "pass" }
+  - { max: 9.4,  label: "strong" }
+  - { max: 10.0, label: "hire" }
+
+# Turn budget for a standard 45-minute interview
+session:
+  max_turns: 14
+  min_turns_for_eval: 6
+  warmup_turns: 2  # turns where leniency is higher

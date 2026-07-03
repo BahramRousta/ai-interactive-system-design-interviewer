@@ -8,7 +8,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { randomUUID } from 'crypto';
 import { getSession, appendMessage, endSession } from '@/lib/interview/store';
-import { sendToOpencode, type OpencodeMessage } from '@/lib/interview/opencode';
+import { sendToBackend, getDefaultBackend, type BackendName, type BackendMessage } from '@/lib/interview/backend';
 import { EVALUATE_PROMPT, PERSONA } from '@/lib/interview/persona';
 import { parseEvaluation, parseHighlights } from '@/lib/interview/rubric';
 import type { ChatMessage } from '@/lib/interview/types';
@@ -19,14 +19,15 @@ export const maxDuration = 120;
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => ({}));
-    const { sessionId, snapshot } = body as { sessionId?: string; snapshot?: string };
+    const { sessionId, snapshot, backend: reqBackend } = body as { sessionId?: string; snapshot?: string; backend?: BackendName };
     if (!sessionId) return NextResponse.json({ error: 'sessionId required' }, { status: 400 });
+    const backend = reqBackend || getDefaultBackend();
 
     const session = getSession(sessionId);
     if (!session) return NextResponse.json({ error: 'session not found' }, { status: 404 });
 
     // Build final context: persona + history + EVALUATE_PROMPT (+ final snapshot).
-    const messages: OpencodeMessage[] = [{ role: 'user', content: PERSONA }];
+    const messages: BackendMessage[] = [{ role: 'user', content: PERSONA }];
     for (const h of session.history) {
       messages.push({
         role: h.role === 'interviewer' ? 'assistant' : 'user',
@@ -43,7 +44,7 @@ export async function POST(req: NextRequest) {
       image: snapshot,
     });
 
-    const result = await sendToOpencode(messages, { timeoutMs: 90_000 });
+    const result = await sendToBackend(backend, messages, { timeoutMs: 90_000 });
     if (!result.ok) {
       return NextResponse.json({ error: result.error, stderr: result.stderr?.slice(-500) }, { status: 502 });
     }

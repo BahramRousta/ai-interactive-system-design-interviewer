@@ -13,10 +13,11 @@ import { Button } from '@/components/ui/button';
 
 interface Props {
   questionId: string;
+  backend: 'opencode' | 'mimo';
   onExit: () => void;
 }
 
-export function InterviewView({ questionId, onExit }: Props) {
+export function InterviewView({ questionId, backend, onExit }: Props) {
   const wbRef = useRef<WhiteboardHandle>(null);
   const store = useInterviewStore();
   const [highlights, setHighlights] = useState<HighlightDirective[]>([]);
@@ -32,7 +33,7 @@ export function InterviewView({ questionId, onExit }: Props) {
         const res = await fetch('/api/interview/start', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ questionId }),
+          body: JSON.stringify({ questionId, backend }),
         });
         if (cancelled) return;
         if (!res.ok) {
@@ -72,16 +73,43 @@ export function InterviewView({ questionId, onExit }: Props) {
     setHighlights((h) => h.filter((_, i) => i !== idx));
   }, []);
 
-  async function sendTurn(text: string) {
+  async function syncCanvas() {
     if (!store.sessionId) return;
-    store.addCandidateMessage(text);
     store.setAiStatus('thinking');
-    const snapshot = wbRef.current?.exportPng() ?? null;
+    const snapshot = await wbRef.current?.exportPng() ?? null;
     try {
       const res = await fetch('/api/interview/turn', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sessionId: store.sessionId, message: text, snapshot }),
+        body: JSON.stringify({
+          sessionId: store.sessionId,
+          message: 'Please review my current whiteboard design and provide feedback.',
+          snapshot,
+          backend,
+        }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || `Sync failed (${res.status})`);
+      }
+      const data = await res.json();
+      store.addCandidateMessage('Synced my current design for review.');
+      store.addInterviewerMessage(data.reply);
+    } catch (e: any) {
+      store.setAiStatus('error', e.message);
+    }
+  }
+
+  async function sendTurn(text: string) {
+    if (!store.sessionId) return;
+    store.addCandidateMessage(text);
+    store.setAiStatus('thinking');
+    const snapshot = await wbRef.current?.exportPng() ?? null;
+    try {
+      const res = await fetch('/api/interview/turn', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionId: store.sessionId, message: text, snapshot, backend }),
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
@@ -97,12 +125,12 @@ export function InterviewView({ questionId, onExit }: Props) {
   async function endInterview() {
     if (!store.sessionId) return;
     store.setAiStatus('thinking');
-    const snapshot = wbRef.current?.exportPng() ?? null;
+    const snapshot = await wbRef.current?.exportPng() ?? null;
     try {
       const res = await fetch('/api/interview/end', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sessionId: store.sessionId, snapshot }),
+        body: JSON.stringify({ sessionId: store.sessionId, snapshot, backend }),
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
@@ -173,7 +201,10 @@ export function InterviewView({ questionId, onExit }: Props) {
             </div>
           </div>
         </div>
-        <div className="text-emerald-400 font-bold text-sm hidden sm:block">Architect<span className="text-white">AI</span></div>
+        <div className="text-emerald-400 font-bold text-sm hidden sm:block flex items-center gap-2">
+          Architect<span className="text-white">AI</span>
+          <span className="text-xs font-normal text-white/40 bg-white/5 px-2 py-0.5 rounded">{backend}</span>
+        </div>
       </header>
 
       {/* Main split */}
@@ -187,6 +218,7 @@ export function InterviewView({ questionId, onExit }: Props) {
             aiStatus={store.aiStatus}
             errorMsg={store.errorMsg}
             onSend={sendTurn}
+            onSyncCanvas={syncCanvas}
             onEnd={endInterview}
             disabled={starting}
           />

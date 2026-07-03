@@ -13,11 +13,12 @@ interface Props {
   aiStatus: 'idle' | 'thinking' | 'error';
   errorMsg: string | null;
   onSend: (text: string) => void;
+  onSyncCanvas: () => void;
   onEnd: () => void;
   disabled?: boolean;
 }
 
-export function ChatPanel({ messages, aiStatus, errorMsg, onSend, onEnd, disabled }: Props) {
+export function ChatPanel({ messages, aiStatus, errorMsg, onSend, onSyncCanvas, onEnd, disabled }: Props) {
   const [input, setInput] = useState('');
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -98,7 +99,13 @@ export function ChatPanel({ messages, aiStatus, errorMsg, onSend, onEnd, disable
           className="bg-[#0F1117] border-white/10 text-white placeholder:text-white/30 resize-none min-h-[80px] max-h-[160px]"
         />
         <div className="flex justify-between items-center mt-2">
-          <span className="text-xs text-white/40">⌘/Ctrl+Enter to send</span>
+          <Button
+            onClick={onSyncCanvas}
+            disabled={disabled || aiStatus === 'thinking'}
+            size="sm"
+          >
+            Sync Canvas
+          </Button>
           <Button onClick={submit} disabled={!input.trim() || disabled || aiStatus === 'thinking'} size="sm">
             Send
           </Button>

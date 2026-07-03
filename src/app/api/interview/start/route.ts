@@ -7,7 +7,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { randomUUID } from 'crypto';
 import { getQuestion } from '@/lib/interview/questions';
 import { buildOpeningMessage } from '@/lib/interview/persona';
-import { sendToOpencode } from '@/lib/interview/opencode';
+import { sendToBackend, getDefaultBackend, type BackendName } from '@/lib/interview/backend';
 import { createSession, appendMessage } from '@/lib/interview/store';
 import { parseHighlights } from '@/lib/interview/rubric';
 import type { ChatMessage } from '@/lib/interview/types';
@@ -18,10 +18,11 @@ export const maxDuration = 120;
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => ({}));
-    const { questionId } = body as { questionId?: string };
+    const { questionId, backend: reqBackend } = body as { questionId?: string; backend?: BackendName };
     if (!questionId) {
       return NextResponse.json({ error: 'questionId is required' }, { status: 400 });
     }
+    const backend = reqBackend || getDefaultBackend();
     const question = getQuestion(questionId);
     if (!question) {
       return NextResponse.json({ error: `Unknown question: ${questionId}` }, { status: 404 });
@@ -38,7 +39,8 @@ export async function POST(req: NextRequest) {
       startedAt: Date.now(),
     });
 
-    const result = await sendToOpencode(
+    const result = await sendToBackend(
+      backend,
       [{ role: 'user', content: buildOpeningMessage(question) }],
       { timeoutMs: 90_000 },
     );
@@ -47,7 +49,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({
         error: result.error,
         stderr: result.stderr?.slice(-500),
-        hint: 'Run `opencode auth login` to configure a provider, then retry.',
+        hint: `Run \`${backend} auth login\` to configure a provider, then retry.`,
       }, { status: 502 });
     }
 

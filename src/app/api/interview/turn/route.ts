@@ -10,7 +10,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { randomUUID } from 'crypto';
 import { getSession, appendMessage, appendSnapshot } from '@/lib/interview/store';
-import { sendToOpencode, type OpencodeMessage } from '@/lib/interview/opencode';
+import { sendToBackend, getDefaultBackend, type BackendName, type BackendMessage } from '@/lib/interview/backend';
 import { CANDIDATE_TURN_PREFIX, PERSONA } from '@/lib/interview/persona';
 import { parseHighlights } from '@/lib/interview/rubric';
 import type { ChatMessage, MessageRole } from '@/lib/interview/types';
@@ -21,13 +21,15 @@ export const maxDuration = 120;
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => ({}));
-    const { sessionId, message, snapshot } = body as {
+    const { sessionId, message, snapshot, backend: reqBackend } = body as {
       sessionId?: string;
       message?: string;
       snapshot?: string;
+      backend?: BackendName;
     };
     if (!sessionId) return NextResponse.json({ error: 'sessionId required' }, { status: 400 });
     if (!message) return NextResponse.json({ error: 'message required' }, { status: 400 });
+    const backend = reqBackend || getDefaultBackend();
 
     const session = getSession(sessionId);
     if (!session) return NextResponse.json({ error: 'session not found' }, { status: 404 });
@@ -44,8 +46,8 @@ export async function POST(req: NextRequest) {
     appendMessage(sessionId, candidateMsg);
     if (snapshot) appendSnapshot(sessionId, session.history.length, snapshot);
 
-    // Build opencode messages: persona first, then full history, then current turn.
-    const messages: OpencodeMessage[] = [
+    // Build messages: persona first, then full history, then current turn.
+    const messages: BackendMessage[] = [
       { role: 'user', content: PERSONA },
     ];
     for (const h of session.history) {
@@ -66,7 +68,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const result = await sendToOpencode(messages, { timeoutMs: 90_000 });
+    const result = await sendToBackend(backend, messages, { timeoutMs: 90_000 });
     if (!result.ok) {
       return NextResponse.json({
         error: result.error,

@@ -3,15 +3,9 @@
  * HomePage.tsx — question picker landing.
  */
 import React, { useEffect, useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { useRouter } from 'next/navigation';
 import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
 import type { Question } from '@/lib/interview/types';
-
-interface Props {
-  onStart: (questionId: string) => void;
-  starting: boolean;
-}
 
 const CATEGORY_LABELS: Record<string, { label: string; color: string }> = {
   classic: { label: 'Classic', color: 'bg-blue-500/20 text-blue-300 border-blue-500/30' },
@@ -27,17 +21,28 @@ const DIFFICULTY_LABELS: Record<string, string> = {
   hard: 'bg-red-500/15 text-red-300 border-red-500/30',
 };
 
-export function HomePage({ onStart, starting }: Props) {
+export function HomePage() {
+  const router = useRouter();
   const [questions, setQuestions] = useState<Question[]>([]);
   const [filter, setFilter] = useState('');
   const [category, setCategory] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [backend, setBackend] = useState<'opencode' | 'mimo'>('opencode');
+  const [availableBackends, setAvailableBackends] = useState<string[]>([]);
 
   useEffect(() => {
     fetch('/api/interview/list')
       .then((r) => r.json())
       .then((d) => { setQuestions(d.questions ?? []); setLoading(false); })
       .catch(() => setLoading(false));
+
+    fetch('/api/interview/health')
+      .then((r) => r.json())
+      .then((d) => {
+        setAvailableBackends(d.backends ?? []);
+        if (d.default) setBackend(d.default);
+      })
+      .catch(() => {});
   }, []);
 
   const filtered = questions.filter((q) => {
@@ -58,7 +63,7 @@ export function HomePage({ onStart, starting }: Props) {
         <div className="text-center mb-12">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 text-xs font-medium mb-4">
             <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            AI-powered • Whiteboard-driven • opencode backend
+            AI-powered • Whiteboard-driven
           </div>
           <h1 className="text-4xl sm:text-6xl font-bold tracking-tight mb-4">
             Architect<span className="text-emerald-400">AI</span>
@@ -69,14 +74,29 @@ export function HomePage({ onStart, starting }: Props) {
           </p>
         </div>
 
-        {/* Search */}
+        {/* Search + Backend selector */}
         <div className="flex gap-2 mb-4">
           <Input
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
             placeholder="Search questions…"
-            className="bg-[#161922] border-white/10 text-white placeholder:text-white/30"
+            className="bg-[#161922] border-white/10 text-white placeholder:text-white/30 flex-1"
           />
+          {availableBackends.length > 1 && (
+            <div className="flex rounded-lg border border-white/10 bg-[#161922] overflow-hidden">
+              {availableBackends.map((b) => (
+                <button
+                  key={b}
+                  onClick={() => setBackend(b as 'opencode' | 'mimo')}
+                  className={`px-3 py-1.5 text-xs font-medium transition-colors ${
+                    backend === b ? 'bg-emerald-500/20 text-emerald-300' : 'text-white/50 hover:text-white/70'
+                  }`}
+                >
+                  {b}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Category filter */}
@@ -115,8 +135,7 @@ export function HomePage({ onStart, starting }: Props) {
               return (
                 <button
                   key={q.id}
-                  onClick={() => onStart(q.id)}
-                  disabled={starting}
+                  onClick={() => router.push(`/interview/${q.id}?backend=${backend}`)}
                   className="group text-left p-4 rounded-xl border border-white/10 bg-[#161922] hover:bg-[#1c2030] hover:border-emerald-500/30 transition-all"
                 >
                   <div className="flex items-center justify-between mb-2">
