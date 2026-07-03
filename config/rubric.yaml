@@ -1,0 +1,103 @@
+# AI System Design Interview — Scoring Rubric
+# Dimensions are weighted; final overall is a weighted average.
+
+version: 1
+
+dimensions:
+  - key: requirements_clarification
+    name: "Requirements Clarification"
+    weight: 0.10
+    description: "Did the candidate identify functional & non-functional requirements, ask clarifying questions, and define scope before designing?"
+    score_guide:
+      0: "Jumped straight to design without clarifying anything"
+      3: "Asked 1-2 surface questions but missed critical constraints"
+      5: "Covered functional reqs but missed scale, consistency, or latency targets"
+      7: "Thorough — functional + non-functional + scale + edge cases"
+      9: "Proactively challenged ambiguous requirements and proposed reasonable assumptions"
+      10: "Staff-level — reframed the problem, surfaced hidden constraints, prioritized reqs"
+
+  - key: capacity_estimation
+    name: "Capacity Estimation"
+    weight: 0.10
+    description: "Did they estimate QPS, storage, bandwidth, and use the numbers to inform design decisions?"
+    score_guide:
+      0: "Skipped entirely"
+      3: "Hand-waved ('lots of users') with no numbers"
+      5: "Rough numbers but didn't connect them to design choices"
+      7: "Concrete QPS/storage/bandwidth; used to justify DB/cache choices"
+      9: "Read/write ratio split; 5-year growth projection"
+      10: "Back-of-envelope math informed every major architectural choice"
+
+  - key: high_level_design
+    name: "High-Level Design"
+    weight: 0.20
+    description: "Is the box-and-arrow architecture coherent? Are components correctly chosen and connected?"
+    score_guide:
+      0: "No coherent architecture"
+      3: "Some boxes but unclear data flow"
+      5: "Reasonable architecture but with logical gaps"
+      7: "Clean architecture, justified components, correct data flow"
+      9: "Considered alternatives and justified the chosen one"
+      10: "Multiple valid architectures compared with trade-off matrix"
+
+  - key: api_design
+    name: "API Design"
+    weight: 0.10
+    description: "Are endpoints RESTful (or appropriately RPC), well-named, with sensible request/response shapes and error semantics?"
+    score_guide:
+      0: "No API discussion"
+      3: "Listed endpoints but no shapes or contracts"
+      5: "Basic CRUD endpoints with shapes"
+      7: "Thoughtful naming, idempotency, pagination, error codes"
+      9: "Versioning, backward compatibility, rate-limit headers"
+      10: "Considered API evolution, deprecation, and client ergonomics"
+
+  - key: data_model
+    name: "Data Model & Storage"
+    weight: 0.15
+    description: "Schema design, DB technology choice (SQL/NoSQL/NewSQL), partitioning, indexing."
+    score_guide:
+      0: "No data model"
+      3: "Vague 'we use a database'"
+      5: "Schema defined but DB choice unjustified"
+      7: "Schema + justified DB choice + indexing strategy"
+      9: "Partitioning/sharding strategy + replication + consistency model"
+      10: "Hot-partition mitigation, query planning, future schema evolution"
+
+  - key: scalability_deep_dive
+    name: "Scalability & Deep Dive"
+    weight: 0.20
+    description: "Bottleneck analysis, caching, sharding, replication, failover, consistency trade-offs (CAP/PACELC)."
+    score_guide:
+      0: "No scale discussion"
+      3: "Mentioned 'we can shard' with no detail"
+      5: "Identified 1-2 bottlenecks with mitigations"
+      7: "Cache hierarchy + sharding + replication + failover all addressed"
+      9: "CAP/PACELC trade-offs reasoned through; failure modes enumerated"
+      10: "Capacity-driven sharding, multi-region design, chaos considerations"
+
+  - key: communication
+    name: "Communication"
+    weight: 0.15
+    description: "Structure, clarity, driving the interview, asking for hints when stuck, managing time."
+    score_guide:
+      0: "Rambling, off-topic, no structure"
+      3: "Some structure but lost the thread"
+      5: "Clear but reactive — waited for prompts"
+      7: "Drove the interview, signaled transitions, checked in"
+      9: "Excellent structure, explicit trade-off articulation, time-aware"
+      10: "Would represent the team well to a hiring committee"
+
+# Verdict thresholds (applied to weighted overall)
+verdicts:
+  - { max: 3.9,  label: "reject" }
+  - { max: 5.9,  label: "borderline" }
+  - { max: 7.9,  label: "pass" }
+  - { max: 9.4,  label: "strong" }
+  - { max: 10.0, label: "hire" }
+
+# Turn budget for a standard 45-minute interview
+session:
+  max_turns: 14
+  min_turns_for_eval: 6
+  warmup_turns: 2  # turns where leniency is higher

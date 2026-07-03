@@ -1,0 +1,2 @@
+# Python dependencies for the AI System Design Interviewer
+PyYAML>=6.0

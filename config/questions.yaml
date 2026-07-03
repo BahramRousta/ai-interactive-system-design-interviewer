@@ -1,0 +1,453 @@
+# AI System Design Interview — Question Bank
+# Each question has: id, category, title, difficulty, prompt, hints, expected_topics, reference_solution
+
+version: 1
+questions:
+
+  # ============================================================
+  # CLASSIC
+  # ============================================================
+
+  - id: url-shortener
+    category: classic
+    title: "Design a URL shortener (Bitly)"
+    difficulty: easy
+    prompt: |
+      Design a URL shortener service like Bitly or TinyURL.
+      Users submit a long URL and get back a short, shareable link.
+      Following the short link should redirect to the original URL.
+      Walk me through your design.
+    hints:
+      - "What's the trade-off between random IDs vs. counter-based IDs?"
+      - "How do you handle collisions?"
+      - "Should redirects be 301 or 302? Why does it matter for analytics?"
+    expected_topics:
+      - encoding scheme (base62)
+      - ID generation (counter + hash)
+      - collision handling
+      - redirect semantics (301 vs 302)
+      - caching hot URLs
+      - expiration
+      - analytics
+
+  - id: pastebin
+    category: classic
+    title: "Design Pastebin"
+    difficulty: easy
+    prompt: |
+      Design a Pastebin-like service where users can paste text,
+      get a unique URL back, and share it. Pastes can be public or
+      private, can expire, and should support syntax highlighting.
+      Walk me through your design.
+    hints:
+      - "How do you store large pastes efficiently?"
+      - "What's your approach to deduplication?"
+      - "How do you handle hot pastes?"
+    expected_topics:
+      - blob storage vs DB
+      - expiration / TTL
+      - access control
+      - rate limiting
+      - CDN for read-heavy workload
+
+  - id: twitter
+    category: classic
+    title: "Design Twitter (timeline)"
+    difficulty: hard
+    prompt: |
+      Design Twitter. Core features: a user can tweet, follow other
+      users, and see a timeline of recent tweets from people they follow.
+      Assume hundreds of millions of users and tens of thousands of QPS.
+      Walk me through your design.
+    hints:
+      - "Pull vs. push for the timeline — when does each win?"
+      - "How do you handle celebrity accounts with millions of followers?"
+      - "What about fan-out latency?"
+    expected_topics:
+      - fan-out on write vs fan-out on read (hybrid)
+      - timeline generation
+      - celebrity problem
+      - sharding by user_id
+      - cache (Redis sorted sets)
+      - tweet storage (blob + metadata)
+
+  - id: news-feed
+    category: classic
+    title: "Design a news feed (Facebook)"
+    difficulty: hard
+    prompt: |
+      Design a social news feed like Facebook's. Users post content,
+      follow other users/pages, and see a ranked feed of recent posts.
+      Ranking is personalized and accounts for relevance, recency, and
+      engagement. Walk me through your design.
+    hints:
+      - "How do you rank posts efficiently at scale?"
+      - "Pull vs. push — and how does ranking affect the choice?"
+      - "How do you handle a user with 5000 friends?"
+    expected_topics:
+      - fan-out strategy (hybrid pull/push)
+      - ranking model (features, model serving)
+      - feed assembly
+      - edge ranking
+      - cache hierarchy
+      - dark posts / promoted content
+
+  - id: web-crawler
+    category: classic
+    title: "Design a web crawler"
+    difficulty: medium
+    prompt: |
+      Design a scalable web crawler that fetches billions of pages
+      periodically. It must respect robots.txt, avoid overwhelming
+      target sites, prioritize fresh content, and deduplicate URLs.
+      Walk me through your design.
+    hints:
+      - "How do you decide what to crawl next?"
+      - "How do you avoid crawling the same URL twice?"
+      - "How do you partition work across many machines?"
+    expected_topics:
+      - URL frontier (priority queue)
+      - deduplication (Bloom filter, content hash)
+      - politeness (per-host rate limit)
+      - distributed worker pool
+      - DNS caching
+      - freshness / re-crawl scheduling
+
+  # ============================================================
+  # REAL-TIME
+  # ============================================================
+
+  - id: chat-system
+    category: real-time
+    title: "Design a chat system (WhatsApp/Slack)"
+    difficulty: medium
+    prompt: |
+      Design a real-time chat system supporting 1:1 and group chats,
+      online presence, delivery receipts (sent/delivered/read), and
+      message history. Assume 50M DAU. Walk me through your design.
+    hints:
+      - "WebSocket vs. long polling vs. SSE — and why?"
+      - "How do you handle a user with multiple devices online?"
+      - "How do you guarantee message ordering in a group chat?"
+    expected_topics:
+      - connection layer (WebSocket, connection servers)
+      - message delivery (push vs. pull)
+      - presence service
+      - message ordering & deduplication
+      - group fan-out
+      - offline message storage
+      - end-to-end encryption (optional)
+
+  - id: notification-system
+    category: real-time
+    title: "Design a notification system"
+    difficulty: medium
+    prompt: |
+      Design a multi-channel notification system (push, email, SMS,
+      in-app). It should support user preferences, rate limiting per
+      user and per channel, templating, and analytics. Walk me through
+      your design.
+    hints:
+      - "How do you prevent notification storms?"
+      - "What's your dedup strategy if the same event fires twice?"
+      - "How do you handle provider outages (e.g., APNS down)?"
+    expected_topics:
+      - notification queue / fan-out
+      - channel adapters
+      - user preferences & suppression
+      - rate limiting (token bucket)
+      - templating engine
+      - retry / DLQ
+      - analytics & tracking
+
+  - id: live-leaderboard
+    category: real-time
+    title: "Design a live leaderboard"
+    difficulty: medium
+    prompt: |
+      Design a real-time leaderboard for a mobile game with 100M
+      players. Top 10 players should update in near-real-time, and
+      any player should be able to query their rank and the players
+      around them. Walk me through your design.
+    hints:
+      - "What data structure gives you both global top-N and per-user rank in O(log n)?"
+      - "How do you shard a sorted set if it doesn't fit on one machine?"
+      - "How do you handle ties?"
+    expected_topics:
+      - Redis sorted set
+      - sharding strategy (consistent hash on player_id)
+      - top-N aggregation across shards
+      - around-me query
+      - time-windowed leaderboards
+      - cache invalidation
+
+  - id: multiplayer-game
+    category: real-time
+    title: "Design a multiplayer game server"
+    difficulty: hard
+    prompt: |
+      Design the backend for a real-time multiplayer game (e.g., a
+      100-player battle royale). Players move, shoot, and interact
+      in a shared world with low latency. Walk me through your design.
+    hints:
+      - "Client-authoritative vs. server-authoritative — what's the trade-off?"
+      - "How do you keep 100 players' state synchronized under 100ms?"
+      - "What about interest management (only sending updates a player cares about)?"
+    expected_topics:
+      - game loop & tick rate
+      - state synchronization (snapshot interpolation / delta compression)
+      - interest management (spatial partitioning)
+      - authoritative server vs. anti-cheat
+      - matchmaking
+      - regional servers & latency
+
+  # ============================================================
+  # STORAGE
+  # ============================================================
+
+  - id: google-drive
+    category: storage
+    title: "Design Google Drive / Dropbox"
+    difficulty: hard
+    prompt: |
+      Design a cloud file storage service like Google Drive or Dropbox.
+      Users can upload, sync, share, and version files across devices.
+      Assume petabytes of data and millions of users. Walk me through
+      your design.
+    hints:
+      - "How do you handle large files (multi-GB)?"
+      - "What's your sync protocol — how do you detect changes efficiently?"
+      - "How do you handle conflicts when two devices edit the same file?"
+    expected_topics:
+      - chunking (block-level dedup)
+      - object storage + metadata DB
+      - sync protocol (delta, hash comparison)
+      - conflict resolution (CRDT, last-write-wins, vector clocks)
+      - versioning
+      - sharing & permissions
+      - CDN for downloads
+
+  - id: photo-sharing
+    category: storage
+    title: "Design a photo-sharing app (Instagram)"
+    difficulty: medium
+    prompt: |
+      Design a photo-sharing service like Instagram. Users upload
+      photos, follow others, see a feed, and can like/comment.
+      Assume 100M+ photos uploaded per day. Walk me through your design.
+    hints:
+      - "How do you handle image processing (thumbnails, multiple sizes)?"
+      - "What's your storage strategy — hot vs. cold?"
+      - "How do you serve photos with low latency globally?"
+    expected_topics:
+      - object storage (S3) + CDN
+      - image processing pipeline (thumbnails, formats)
+      - feed generation (pull vs push)
+      - metadata DB (sharding)
+      - likes/comments at scale
+      - hot content caching
+
+  - id: video-streaming
+    category: storage
+    title: "Design a video streaming service (Netflix/YouTube)"
+    difficulty: hard
+    prompt: |
+      Design a video streaming service like Netflix or YouTube. Users
+      browse a catalog, click play, and stream video with adaptive
+      bitrate. Assume 200M+ hours watched per day. Walk me through
+      your design.
+    hints:
+      - "How does adaptive bitrate (DASH/HLS) actually work?"
+      - "Where do you put your CDN edges, and what do they cache?"
+      - "How do you transcode one uploaded video into many resolutions?"
+    expected_topics:
+      - transcoding pipeline (multi-resolution, codec)
+      - CDN architecture (origin + edge)
+      - adaptive bitrate (HLS, DASH)
+      - catalog & metadata service
+      - recommendation (briefly)
+      - DRM (optional)
+      - upload / ingestion
+
+  # ============================================================
+  # SCALE-HEAVY
+  # ============================================================
+
+  - id: search-engine
+    category: scale-heavy
+    title: "Design a web search engine"
+    difficulty: hard
+    prompt: |
+      Design a web search engine. It indexes tens of billions of
+      pages and answers queries in under 200ms at thousands of QPS.
+      Walk me through your design.
+    hints:
+      - "How do you build an inverted index at this scale?"
+      - "How do you shard the index — by term or by document?"
+      - "How do you handle updates (re-crawled pages) without rebuilding the index?"
+    expected_topics:
+      - inverted index
+      - sharding (by doc_id, by term)
+      - ranking (PageRank + signals)
+      - query planning & fan-out
+      - caching popular queries
+      - incremental index updates
+      - fault tolerance (replicas)
+
+  - id: distributed-cache
+    category: scale-heavy
+    title: "Design a distributed cache (Redis cluster)"
+    difficulty: medium
+    prompt: |
+      Design a distributed in-memory cache that scales horizontally,
+      survives node failures without losing too much data, and supports
+      consistent hashing for partitioning. Walk me through your design.
+    hints:
+      - "Consistent hashing — how do you handle virtual nodes?"
+      - "What's your replication strategy — sync or async?"
+      - "How do you handle a hot key?"
+    expected_topics:
+      - consistent hashing + virtual nodes
+      - replication (async, quorum)
+      - eviction policies (LRU, LFU)
+      - client-side routing
+      - hot-key mitigation
+      - failure detection (gossip)
+      - cache stampede / thundering herd
+
+  - id: rate-limiter
+    category: scale-heavy
+    title: "Design a distributed rate limiter"
+    difficulty: medium
+    prompt: |
+      Design a distributed rate limiter that enforces per-user API
+      quotas across a fleet of API servers. Support fixed window,
+      sliding window, and token bucket policies. Walk me through
+      your design.
+    hints:
+      - "Where does the limiter live — at the gateway or at each service?"
+      - "How do you avoid a distributed counter becoming a bottleneck?"
+      - "What if Redis is your counter store and it goes down?"
+    expected_topics:
+      - token bucket / leaky bucket / sliding window
+      - shared counter store (Redis)
+      - atomic operations (Lua scripts)
+      - local + remote hybrid for hot paths
+      - failure modes (open vs. close on outage)
+      - fairness across clients
+
+  - id: ticket-booking
+    category: scale-heavy
+    title: "Design a ticket booking system (BookMyShow)"
+    difficulty: hard
+    prompt: |
+      Design a ticket booking system for movies and events. Users
+      browse shows, pick seats, hold them temporarily, and confirm
+      payment. Assume a blockbuster release generates 100K concurrent
+      users competing for the same show. Walk me through your design.
+    hints:
+      - "How do you prevent two users from booking the same seat?"
+      - "What's your hold-and-expire strategy?"
+      - "How do you handle the thundering herd at showtime?"
+    expected_topics:
+      - seat locking (optimistic + pessimistic)
+      - hold & expire (TTL)
+      - concurrency control (DB transactions, Redis lock)
+      - queue / virtual queue for spike load
+      - payment integration & idempotency
+      - eventual consistency for seat map
+
+  # ============================================================
+  # MODERN (AI-era)
+  # ============================================================
+
+  - id: llm-chatbot-platform
+    category: modern
+    title: "Design an LLM chatbot platform (ChatGPT-like)"
+    difficulty: hard
+    prompt: |
+      Design the backend for an LLM-powered chatbot platform serving
+      10M+ users. Features: multi-turn conversations, streaming
+      responses, conversation history, model routing (cheap model
+      first, escalate to expensive), and token-based usage limits.
+      Walk me through your design.
+    hints:
+      - "How do you stream tokens from the model to the browser with backpressure?"
+      - "How do you store conversation history efficiently — every token or just messages?"
+      - "How do you enforce per-user token quotas across a stateless inference fleet?"
+    expected_topics:
+      - streaming protocol (SSE / WebSocket)
+      - model serving (batching, KV cache)
+      - conversation storage (append-only, vector embeddings for search)
+      - token metering & rate limiting
+      - model routing (cascading)
+      - safety / moderation layer
+      - cost controls
+
+  - id: rag-system
+    category: modern
+    title: "Design a RAG (retrieval-augmented generation) system"
+    difficulty: medium
+    prompt: |
+      Design a RAG system that lets users chat with their own document
+      corpus (PDFs, wikis, code). The system must ingest documents,
+      chunk and embed them, retrieve relevant chunks at query time,
+      and synthesize an answer with citations. Walk me through your
+      design.
+    hints:
+      - "How do you chunk a 200-page PDF intelligently?"
+      - "Hybrid search — when does BM25 beat embeddings, and vice versa?"
+      - "How do you keep the index fresh when documents change?"
+    expected_topics:
+      - ingestion pipeline (parse, chunk, embed)
+      - vector DB (HNSW, IVF)
+      - hybrid search (dense + sparse)
+      - re-ranking
+      - citation tracking
+      - incremental index updates
+      - chunking strategy (semantic, sliding window)
+
+  - id: vector-db
+    category: modern
+    title: "Design a vector database (Pinecone/Weaviate)"
+    difficulty: hard
+    prompt: |
+      Design a vector database that supports ANN (approximate nearest
+      neighbor) search over billions of high-dimensional vectors with
+      sub-100ms p99 latency. Support filtering by metadata, upserts,
+      and deletion. Walk me through your design.
+    hints:
+      - "HNSW vs. IVF — when does each win?"
+      - "How do you shard a graph-based index across nodes?"
+      - "How do you handle deletions without rebuilding the graph?"
+    expected_topics:
+      - ANN algorithms (HNSW, IVF, PQ)
+      - sharding by partition
+      - metadata filtering (pre vs. post)
+      - distributed query fan-out
+      - upsert / delete (tombstones, compaction)
+      - replication & consistency
+      - quantization (PQ, SQ)
+
+  - id: agent-orchestration
+    category: modern
+    title: "Design an AI agent orchestration platform"
+    difficulty: hard
+    prompt: |
+      Design a platform that runs autonomous AI agents — long-running
+      workflows that call tools, browse the web, write code, and
+      coordinate with each other. Features: tool sandboxing, agent
+      memory, human-in-the-loop checkpoints, and durable execution
+      (survives crashes). Walk me through your design.
+    hints:
+      - "How do you make a multi-step agent workflow resumable after a crash?"
+      - "What's your sandbox model for untrusted tool execution?"
+      - "How do agents share state without race conditions?"
+    expected_topics:
+      - durable execution (event sourcing, checkpointing)
+      - tool sandboxing (containers, WASM)
+      - agent memory (short-term context + long-term vector store)
+      - human-in-the-loop (approval gates, async interrupts)
+      - multi-agent coordination (message bus, shared blackboard)
+      - cost & token budgeting
+      - observability (tracing agent decisions)
